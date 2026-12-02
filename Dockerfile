@@ -1,56 +1,103 @@
-# Use NVIDIA's RHEL 9 RPM repository on Rocky Linux; do not install a host driver.
+#
+# ======================================== 执行准备阶段 ========================================
+#
 FROM rockylinux:9-minimal AS cuda-base
 
+#
+# 定义构建参数
+#
+# CUDA_VERSION  CUDA 版本
+# COMPUTE       GPU 架构计算能力
+#
 ARG CUDA_VERSION=12.8
+ARG COMPUTE=75
 
-# Rocky Minimal already supplies curl and coreutils-single; keep those package variants.
-RUN test "$(uname -m)" = x86_64 \
-    && microdnf install -y ca-certificates bash grep libstdc++ \
-    && printf '%s\n' "$CUDA_VERSION" | grep -Eq '^[0-9]+\.[0-9]+$' \
-    && curl -fsSL https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/cuda-rhel9.repo \
-         -o /etc/yum.repos.d/cuda-rhel9.repo \
-    && microdnf clean all
-
+#
+# 定义环境变量
+#
+# CUDA_HOME  CUDA             安装路径
+# LD_LIBRARY_PATH             动态链接库搜索路径
+# NVIDIA_DRIVER_CAPABILITIES  NVIDIA 驱动功能
+#
 ENV CUDA_HOME=/usr/local/cuda-${CUDA_VERSION}
-ENV LD_LIBRARY_PATH=${CUDA_HOME}/lib64 \
-    NVIDIA_VISIBLE_DEVICES=all \
-    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+ENV LD_LIBRARY_PATH=${CUDA_HOME}/lib64
+ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
 
+#
+# 安装代码仓库（CUDA）
+#
+RUN microdnf install -y ca-certificates && \
+    curl \
+      -fsSL https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/cuda-rhel9.repo \
+      -o /etc/yum.repos.d/cuda-rhel9.repo && \
+    microdnf clean all
+
+#
+# ======================================== 执行构建阶段 ========================================
+#
 FROM cuda-base AS builder
 
-ARG COMPUTE=75
-ARG NVCCFLAGS=""
-ARG GPU_BURN_REPOSITORY=https://github.com/wilicc/gpu-burn.git
-ARG GPU_BURN_REF=0d19c94dcb2e9b6858b7586a4c327674cd67113b
+#
+# 安装构建依赖（NVIDIA 的 RPM 用 12-8 表示版本，安装路径用 12.8）
+#
+# git-core              用于克隆 Git 仓库
+# gcc-c++               用于编译 C++ 代码
+# make                  用于构建项目
+# cuda-nvcc-xx          CUDA 编译器
+# cuda-cudart-devel-xx  CUDA 运行时开发库
+# cuda-driver-devel-xx  CUDA 驱动开发库
+# libcublas-devel-xx    CUDA BLAS 库开发文件
+#
+RUN series="$(echo "$CUDA_VERSION" | tr . -)" && \
+    microdnf install -y \
+      git-core gcc-c++ make \
+      "cuda-nvcc-${series}" \
+      "cuda-cudart-devel-${series}" \
+      "cuda-driver-devel-${series}" \
+      "libcublas-devel-${series}" && \
+    microdnf clean all
 
-RUN cuda_series="$(printf '%s' "$CUDA_VERSION" | tr . -)" \
-    && microdnf install -y gcc-c++ make git-core \
-         "cuda-nvcc-${cuda_series}" "cuda-cudart-devel-${cuda_series}" \
-         "cuda-driver-devel-${cuda_series}" "libcublas-devel-${cuda_series}" \
-    && microdnf clean all
+#
+# 设置构建目录
+#
+WORKDIR /workspace/build
 
-WORKDIR /build
-RUN git init . \
-    && git remote add origin "$GPU_BURN_REPOSITORY" \
-    && git fetch --depth 1 origin "$GPU_BURN_REF" \
-    && git checkout --detach FETCH_HEAD \
-    && git rev-parse HEAD > /build/UPSTREAM_COMMIT \
-    && make CUDAPATH="$CUDA_HOME" COMPUTE="$COMPUTE" NVCCFLAGS="$NVCCFLAGS"
+#
+# 执行项目构建
+#
+RUN git clone "https://github.com/wilicc/gpu-burn.git" . && \
+    make CUDAPATH="$CUDA_HOME" COMPUTE="$COMPUTE"
 
+#
+# ======================================== 执行运行阶段 ========================================
+#
 FROM cuda-base AS runtime
 
-RUN cuda_series="$(printf '%s' "$CUDA_VERSION" | tr . -)" \
-    && microdnf install -y "cuda-cudart-${cuda_series}" "libcublas-${cuda_series}" \
-    && microdnf clean all
+#
+# 安装运行时依赖（NVIDIA 的 RPM 用 12-8 表示版本，安装路径用 12.8）
+#
+# libstdc++       C++ 标准库
+# cuda-cudart-xx  CUDA 运行时库
+# libcublas-xx    CUDA BLAS 库
+#
+RUN series="$(echo "$CUDA_VERSION" | tr . -)" && \
+    microdnf install -y \
+      libstdc++ \
+      "cuda-cudart-${series}" \
+      "libcublas-${series}" && \
+    microdnf clean all
 
-LABEL org.opencontainers.image.title="rise-tool-gpu-burn" \
-      org.opencontainers.image.description="Multi-GPU CUDA stress test" \
-      org.opencontainers.image.source="https://github.com/rise-tool/rise-tool-gpu-burn"
+#
+# 设置运行时目录
+#
+WORKDIR /workspace/run
 
-WORKDIR /app
+#
+# 拷贝构建产物
+#
 COPY --from=builder /build/gpu_burn /build/compare.fatbin ./
-COPY --from=builder /build/LICENSE /build/UPSTREAM_COMMIT /usr/share/licenses/gpu-burn/
-COPY --chmod=0755 bin/gpu-burn.sh /usr/local/bin/gpu-burn.sh
 
-ENTRYPOINT ["/usr/local/bin/gpu-burn.sh"]
-CMD []
+#
+# 设置启动脚本
+#
+ENTRYPOINT ["/bin/sh", "/workspace/bin/entrypoint.sh"]
