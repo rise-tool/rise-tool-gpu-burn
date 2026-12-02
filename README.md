@@ -48,7 +48,7 @@ sudo bash scripts/build.sh --cuda 11.8 --compute 70
 |--tensor-cores|尝试使用 Tensor Core|否|——|——|
 |--list|列出系统所有 GPU 列表|否|——|——|
 |--gpu-index|单独测试 GPU 的序号|否|——|——|
-|--time|压测时长（单位为秒）|否|60|——|
+|--duration|压测持续时长（单位为秒）|否|60|——|
 
 #### 测试实例
 
@@ -61,12 +61,12 @@ sudo bash scripts/start.sh --list
 #
 # 在 0 号卡上使用 80% 可用显存，尝试使用 Tensor Core，压测 30 秒
 #
-sudo bash scripts/start.sh --gpu-index 0 --memory 80% --tensor-cores --time 30
+sudo bash scripts/start.sh --gpu-index 0 --memory 80% --tensor-cores --duration 30
 
 #
 # 双精度压测 1 小时
 #
-sudo bash scripts/start.sh --double --time 3600
+sudo bash scripts/start.sh --double --duration 3600
 ```
 
 ### 项目清理
