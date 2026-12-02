@@ -136,7 +136,9 @@ task_exec_compose_start() {
   docker compose \
     -f "$COMPOSE_YAML_PATH" \
     -p "$COMPOSE_PROJECT_NAME" \
-    run --rm --pull never "$COMPOSE_SERVICE_NAME" "${GPU_BURN_ARGUMENTS[@]}"
+    run --rm --pull never \
+    --name "$COMPOSE_SERVICE_NAME-cuda${CUDA_VERSION}-sm${COMPUTE}" \
+    "$COMPOSE_SERVICE_NAME" "${GPU_BURN_ARGUMENTS[@]}"
 }
 
 #
