@@ -95,7 +95,7 @@ WORKDIR /workspace/run
 #
 # 拷贝构建产物
 #
-COPY --from=builder /build/gpu_burn /build/compare.fatbin ./
+COPY --from=builder /workspace/build/gpu_burn /workspace/build/compare.fatbin ./
 
 #
 # 设置启动脚本

@@ -17,19 +17,24 @@
 
 |GPU|CUDA|COMPUTE|
 |---|:-:|:-:|
-|NVIDIA Tesla V100|——|——|
-|NVIDIA RTX 3090 Ti|——|——|
-|NVIDIA RTX 3090|——|——|
-|NVIDIA RTX 4080 Super|——|——|
-|NVIDIA RTX 5090|——|——|
+|NVIDIA Tesla V100|12.8|70|
+|NVIDIA RTX 3090 Ti|12.8|86|
+|NVIDIA RTX 3090|12.8|86|
+|NVIDIA RTX 4080 Super|12.8|89|
+|NVIDIA RTX 5090|12.8|120|
 
 #### 构建示例
 
 ```bash
 #
-# 执行项目构建
+# 执行项目构建（CUDA 12.8, COMPUTE 75）
 #
-sudo bash scripts/build.sh --cuda 12.8 --compute 70
+sudo bash scripts/build.sh
+
+#
+# 执行项目构建（CUDA 11.8, COMPUTE 70）
+#
+sudo bash scripts/build.sh --cuda 11.8 --compute 70
 ```
 
 ### 运行测试
@@ -37,13 +42,19 @@ sudo bash scripts/build.sh --cuda 12.8 --compute 70
 #### 支持参数
 
 |参数名称|参数含义|是否必须|默认值|可选值|
-|:-:|:-:|:-:|:-:|:-:|
-|——|——|——|——|——|
+|---|---|:-:|:-:|:-:|
+|-m X|Use X MB (or N%) of memory|——|——|——|
+|-m N%|Use N% of the available GPU memory|——|——|——|
+|-d|Use doubles|——|——|——|
+|-tc|Try to use Tensor cores (if available)|——|——|——|
+|-l|List all GPUs in the system|——|——|——|
+|-i N|Execute only on GPU N|——|——|——|
 
 #### 测试实例
 
 ```bash
-sudo bash scripts/start.sh
+sudo bash scripts/start.sh [OPTIONS] [TIME]
+sudo bash scripts/start.sh -d 3600
 ```
 
 ### 项目清理
