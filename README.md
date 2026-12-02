@@ -43,18 +43,34 @@ sudo bash scripts/build.sh --cuda 11.8 --compute 70
 
 |参数名称|参数含义|是否必须|默认值|可选值|
 |---|---|:-:|:-:|:-:|
-|-m X|Use X MB (or N%) of memory|——|——|——|
-|-m N%|Use N% of the available GPU memory|——|——|——|
-|-d|Use doubles|——|——|——|
-|-tc|Try to use Tensor cores (if available)|——|——|——|
-|-l|List all GPUs in the system|——|——|——|
-|-i N|Execute only on GPU N|——|——|——|
+|--memory|使用指定 MB 数，或指定比例的可用显存|否|——|——|
+|--double|使用双精度计算|否|——|——|
+|--tensor-cores|尝试使用 Tensor Core|否|——|——|
+|--list|列出系统所有 GPU 列表|否|——|——|
+|--gpu-index|单独测试 GPU 的序号|否|——|——|
+|--time|压测时长（单位为秒）|否|60|——|
 
 #### 测试实例
 
 ```bash
-sudo bash scripts/start.sh [OPTIONS] [TIME]
-sudo bash scripts/start.sh -d 3600
+#
+# 列出系统所有 GPU
+#
+sudo bash scripts/start.sh --list
+
+#
+# 在 0 号卡上使用 80% 可用显存，尝试使用 Tensor Core，压测 30 秒
+#
+sudo bash scripts/start.sh \
+  --gpu-index 0 \
+  --memory 80% \
+  --tensor-cores \
+  --time 30
+
+#
+# 双精度压测 1 小时
+#
+sudo bash scripts/start.sh --double --time 3600
 ```
 
 ### 项目清理
