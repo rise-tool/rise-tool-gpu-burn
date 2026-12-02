@@ -11,6 +11,6 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/common/tasks.sh"
 
 #
-# 执行服务启动
+# 执行项目启动
 #
 task_exec_compose_start "$@"

@@ -11,6 +11,6 @@ set -eu
 . "/workspace/bin/common/tasks.sh"
 
 #
-# 启动应用服务
+# 启动应用程序
 #
 task_start_app "$@"
