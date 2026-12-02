@@ -8,12 +8,8 @@ services:
     #
     build:
       context: .
-      dockerfile: Dockerfile
-      args:
-        CUDA_VERSION: ${CUDA_VERSION:-12.8}
-        COMPUTE: ${COMPUTE:-75}
       network: host
-    image: rise-tool-gpu-burn:v2.0.0
+    image: rise-tool-gpu-burn:v2.0.0-cuda${CUDA_VERSION}-sm${COMPUTE}
 
     #
     # 重启策略
