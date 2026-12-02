@@ -76,7 +76,7 @@ task_parse_start_args() {
         GPU_BURN_ARGUMENTS+=(-m "$arg_val")
         shift 2
         ;;
-      --doubles)
+      --double)
         GPU_BURN_ARGUMENTS+=(-d)
         shift
         ;;
@@ -88,7 +88,7 @@ task_parse_start_args() {
         has_list=true
         shift
         ;;
-      --id)
+      --gpu-index)
         [[ $arg_val =~ ^(0|[1-9][0-9]*)$ ]] || util_throw_error "参数 $arg_key 不合法！"
         GPU_BURN_ARGUMENTS+=(-i "$arg_val")
         shift 2
