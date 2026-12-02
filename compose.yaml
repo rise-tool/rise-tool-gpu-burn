@@ -16,11 +16,6 @@ services:
     image: rise-tool-gpu-burn:v2.0.0
 
     #
-    # 容器名称
-    #
-    container_name: "rise-tool-gpu-burn-cuda${CUDA_VERSION:-12.8}-sm${COMPUTE:-75}"
-
-    #
     # 重启策略
     #
     restart: "no"

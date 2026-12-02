@@ -12,11 +12,13 @@ COMPOSE_YAML_PATH="${PROJECT_ROOT_PATH}/compose.yaml"
 #
 # 公共变量
 #
-# COMPOSE_INSTANCE_NAME  Docker Compose 实例名称（项目名称）
-# CUDA_VERSION           CUDA 版本
-# COMPUTE                GPU 架构计算能力
+# COMPOSE_PROJECT_NAME  Docker Compose 项目名称
+# COMPOSE_SERVICE_NAME  Docker Compose 服务名称
+# CUDA_VERSION          CUDA 版本
+# COMPUTE               GPU 架构计算能力
 #
-COMPOSE_INSTANCE_NAME="rise-tool-gpu-burn"
+COMPOSE_PROJECT_NAME="rise-tool-gpu-burn"
+COMPOSE_SERVICE_NAME="rise-tool-gpu-burn"
 CUDA_VERSION="12.8"
 COMPUTE="75"
 
@@ -29,20 +31,21 @@ source "${PROJECT_ROOT_PATH}/scripts/common/utils.sh"
 # 任务函数 - 解析命令参数
 #
 task_parse_command_args() {
-  # 定义内部变量
-  local cuda=""
-  local compute=""
   # 循环读取参数
   while (($#)); do
+    # 定义局部变量
     local arg_key="${1:-}"
     local arg_val="${2:-}"
+    # 解析参数
     case "$arg_key" in
       --cuda)
-        [[ -n "$arg_val" ]] || cuda="$arg_val"
+        [[ $arg_val =~ ^[0-9]+\.[0-9]+$ ]] || util_throw_error "参数 $arg_key 不合法！"
+        CUDA_VERSION="$arg_val"
         shift 2
         ;;
       --compute)
-        [[ -n "$arg_val" ]] || compute="$arg_val"
+        [[ $arg_val =~ ^[0-9]+$ ]] || util_throw_error "参数 $arg_key 不合法！"
+        COMPUTE="$arg_val"
         shift 2
         ;;
       *)
@@ -50,12 +53,6 @@ task_parse_command_args() {
         ;;
     esac
   done
-  # 校验命令参数是否为空
-  util_require_nonempty "--cuda" "$cuda"
-  util_require_nonempty "--compute" "$compute"
-  # 设置全局变量
-  CUDA_VERSION="$cuda"
-  COMPUTE="$compute"
 }
 
 #
@@ -67,7 +64,7 @@ task_exec_compose_build() {
   # 执行项目构建
   docker compose \
     -f "$COMPOSE_YAML_PATH" \
-    -p "$COMPOSE_INSTANCE_NAME" \
+    -p "$COMPOSE_PROJECT_NAME" \
     build \
       --build-arg "CUDA_VERSION=$CUDA_VERSION" \
       --build-arg "COMPUTE=$COMPUTE"
@@ -79,8 +76,12 @@ task_exec_compose_build() {
 task_exec_compose_start() {
   docker compose \
     -f "$COMPOSE_YAML_PATH" \
-    -p "$COMPOSE_INSTANCE_NAME" \
-    run --rm --pull never "$COMPOSE_SERVICE" "$@"
+    -p "$COMPOSE_PROJECT_NAME" \
+    run \
+      --rm \
+      --pull never \
+      "$COMPOSE_SERVICE_NAME" \
+    "$@"
 }
 
 #
@@ -89,6 +90,6 @@ task_exec_compose_start() {
 task_exec_compose_clean() {
   docker compose \
     -f "$COMPOSE_YAML_PATH" \
-    -p "$COMPOSE_INSTANCE_NAME" \
+    -p "$COMPOSE_PROJECT_NAME" \
     down --rmi all
 }

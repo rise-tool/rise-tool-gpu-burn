@@ -6,9 +6,8 @@
 . "/workspace/bin/common/utils.sh"
 
 #
-# 任务函数 - 启动应用服务
+# 任务函数 - 启动应用
 #
 task_start_app() {
-  # 启动 node 服务
-  exec "/workspace/run/gpu-burn" "$@"
+  exec /workspace/run/gpu_burn "$@"
 }
