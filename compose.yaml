@@ -1,27 +1,39 @@
+#
+# Docker Compose Services 配置
+#
 services:
   rise-tool-gpu-burn:
+    #
+    # 镜像构建
+    #
     build:
       context: .
       dockerfile: Dockerfile
       args:
         CUDA_VERSION: ${CUDA_VERSION:-12.8}
-        COMPUTE: ${COMPUTE-75}
-        NVCCFLAGS: ${NVCCFLAGS:-}
-        GPU_BURN_REPOSITORY: ${GPU_BURN_REPOSITORY:-https://github.com/wilicc/gpu-burn.git}
-        GPU_BURN_REF: ${GPU_BURN_REF:-0d19c94dcb2e9b6858b7586a4c327674cd67113b}
-    image: rise-tool-gpu-burn:${IMAGE_TAG:-v1.0.0}
-    container_name: ${CONTAINER_NAME:-rise-service-gpu-burn-default}
-    # A stress test ends after the configured duration; do not restart it automatically.
+        COMPUTE: ${COMPUTE:-75}
+      network: host
+    image: rise-tool-gpu-burn:v2.0.0
+
+    #
+    # 重启策略
+    #
     restart: "no"
-    init: true
-    stop_grace_period: 60s
-    environment:
-      GPU_BURN_DURATION: ${GPU_BURN_DURATION:-60}
-      GPU_BURN_MEMORY: ${GPU_BURN_MEMORY:-90%}
-      GPU_BURN_GPU_INDEX: ${GPU_BURN_GPU_INDEX:-}
-      GPU_BURN_DOUBLES: ${GPU_BURN_DOUBLES:-false}
-      GPU_BURN_TENSOR_CORES: ${GPU_BURN_TENSOR_CORES:-false}
-      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+
+    #
+    # 存储挂载
+    #
+    volumes:
+      - type: bind
+        source: ./volumes/bin
+        target: /workspace/bin
+        read_only: true
+        bind:
+          create_host_path: false
+
+    #
+    # 显卡配置
+    #
     deploy:
       resources:
         reservations:

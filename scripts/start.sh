@@ -6,16 +6,11 @@
 set -euo pipefail
 
 #
-# 设置脚本路径
+# 加载任务函数
 #
-SCRIPTS_ROOT_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "$(dirname -- "${BASH_SOURCE[0]}")/common/tasks.sh"
 
 #
-# 加载公共脚本
+# 执行项目启动
 #
-source "${SCRIPTS_ROOT_PATH}/share.sh"
-
-#
-# 执行服务启动
-#
-public_compose_start "$@"
+task_exec_compose_start "$@"
