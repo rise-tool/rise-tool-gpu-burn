@@ -61,11 +61,7 @@ sudo bash scripts/start.sh --list
 #
 # 在 0 号卡上使用 80% 可用显存，尝试使用 Tensor Core，压测 30 秒
 #
-sudo bash scripts/start.sh \
-  --gpu-index 0 \
-  --memory 80% \
-  --tensor-cores \
-  --time 30
+sudo bash scripts/start.sh --gpu-index 0 --memory 80% --tensor-cores --time 30
 
 #
 # 双精度压测 1 小时
